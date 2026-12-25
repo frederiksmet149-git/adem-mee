@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<title>Adem mee met de vogel</title>
+<meta name="claude:search" content="Een rustgevende ademhalingsoefening in het Vlaams. Een rond pastelblauw vogeltje kijkt je aan en drijft bij schemering op een meer voor een grote maan; zijn buikje en de maan worden groter en kleiner, en jij ademt mee. Kies een ritme (kalm 4-6, gelijk, vierkant, 4-7-8 of je eigen ritme), een duur en eventueel ademgeluid of trillingen op je telefoon. Ook bekend als ademcoach, breathing pacer of ontspanningstimer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--deep:#0c333c;--cream:#ffeee3;--peach:#f5b9a2;--robin:#ee7f61;--ink:#0e3039}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--deep);color:var(--cream);font:17px/1.55 Nunito,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1{font-size:22px;font-weight:700;line-height:1.2}
+h2{font-size:clamp(30px,4.5vw,44px);line-height:1.08;font-weight:700;text-wrap:balance}
+h3{font-size:20px;line-height:1.25}
+button,select{font:700 16px Nunito,"Segoe UI",system-ui,sans-serif;min-height:48px;border-radius:24px;border:0;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+#lake{position:relative;height:100vh;height:100svh;min-height:580px;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;isolation:isolate}
+#lake header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px max(5vw,16px) 0;z-index:1}
+#lake header a{color:inherit;padding:10px 0}
+#scene{width:100%;height:100%;overflow:visible;display:block}
+#scene text{text-anchor:middle;fill:var(--ink);font-family:Nunito,"Segoe UI",system-ui,sans-serif}
+#cue{font-size:27px;font-weight:700}#num{font-size:42px;font-weight:600}
+#bar{position:relative;z-index:1;padding:0 16px 26px;display:grid;justify-items:center;gap:14px}
+#left{font-variant-numeric:tabular-nums;min-height:1.55em;text-align:center}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.row select,.quiet{background:#0a2c35;color:var(--cream);padding:0 18px}
+.main{background:var(--cream);color:var(--ink);padding:0 34px}
+#note:empty{display:none}#note{position:absolute;bottom:calc(100% + 6px);width:max-content;max-width:min(46ch,calc(100% - 32px));background:var(--cream);color:var(--ink);padding:8px 18px;border-radius:20px;text-align:center}
+.quiet[aria-pressed=true]{background:var(--peach);color:var(--ink)}
+#lake header,.set{transition:opacity .8s}
+.on header,.on .set{opacity:.45}.on header:hover,.on .set:hover,.on header:focus-within,.set:focus-visible{opacity:1!important}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.band{padding:clamp(48px,7vw,92px) max(5vw,16px)}
+.in{max-width:1080px;margin:auto}
+#rhythms{background:var(--peach);color:var(--ink)}
+#rhythms h2+p{margin:14px 0 30px;max-width:60ch}
+#rhythms :focus-visible{outline-color:var(--ink)}
+.pat{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) auto;gap:10px 28px;align-items:center;padding:20px 0;border-top:2px solid #0e303933}
+.beats{display:flex;height:48px;gap:3px}
+.beats i{font-style:normal;font-weight:700;display:grid;place-items:center;border-radius:8px;font-size:15px;white-space:nowrap;overflow:hidden}
+.b0{background:#0e3039;color:#ffeee3}.b1,.b3{background:#fbdccd}.b2{background:#2f727a;color:#fff}
+.pick{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);padding:0 22px;min-width:112px}
+.pick[aria-pressed=true]{background:var(--ink);color:var(--cream)}
+#own{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 28px;padding-top:6px}
+#own label{font-weight:700}
+#own input{display:block;width:100%;height:44px;accent-color:var(--ink)}
+#back{position:sticky;bottom:18px;display:flex;justify-content:center;margin-top:28px;z-index:2}
+#back a{display:inline-flex;align-items:center;min-height:54px;padding:0 30px;border-radius:27px;background:var(--ink);color:var(--cream);font-weight:700;text-decoration:none;box-shadow:0 0 0 4px var(--peach)}
+.tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:34px}
+.tips p{margin-top:8px}
+.care{margin-top:44px;padding-top:24px;border-top:2px solid #ffeee333;max-width:70ch}
+footer{padding:0 max(5vw,16px) 40px}footer a{color:inherit}
+@media(max-width:480px){.row{gap:8px}.main{padding:0 20px}.quiet{padding:0 13px}}
+@media(max-width:760px){
+ .pat{grid-template-columns:minmax(0,1fr) auto}.pat .beats{grid-column:1/-1;grid-row:2}
+ #own{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tips{grid-template-columns:minmax(0,1fr);gap:24px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<section id="lake" aria-label="Ademhalingsoefening">
+  <header><h1>Adem mee met de vogel</h1><a href="#rhythms">Ritmes</a></header>
+
+  <svg id="scene" viewBox="0 0 400 500" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="-120" x2="0" y2="405"><stop offset="0" stop-color="#154a55"/><stop offset=".55" stop-color="#5f8f90"/><stop offset="1" stop-color="#f5b9a2"/></linearGradient>
+      <linearGradient id="water" gradientUnits="userSpaceOnUse" x1="0" y1="400" x2="0" y2="640"><stop offset="0" stop-color="#3d7a80"/><stop offset=".5" stop-color="#17505a"/><stop offset="1" stop-color="#0c333c"/></linearGradient>
+      <radialGradient id="glow"><stop offset=".5" stop-color="#ffe9dc" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9dc" stop-opacity="0"/></radialGradient>
+      <linearGradient id="moonfill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6ee"/><stop offset="1" stop-color="#ffd9c6"/></linearGradient>
+      <clipPath id="bodyclip"><path class="round"/></clipPath>
+    </defs>
+    <rect x="-3000" y="-1500" width="6400" height="1905" fill="url(#sky)"/>
+    <g id="stars" fill="#ffeee3"></g>
+    <circle id="halo" cx="200" cy="165" r="215" fill="url(#glow)"/>
+    <g id="moon"><circle cx="200" cy="165" r="128" fill="url(#moonfill)"/><g fill="#f7c9b3" opacity=".5"><circle cx="128" cy="98" r="11"/><circle cx="284" cy="205" r="18"/><circle cx="258" cy="78" r="9"/></g></g>
+    <path fill="#8fb0ab" d="M-3000 405V350C-1500 300 -900 370 -500 335 S-120 300 40 372 S330 390 470 340 S800 300 1000 345 S2000 300 3400 350V405Z"/>
+    <path fill="#4b8286" d="M-3000 405V380C-1200 350 -700 395 -380 366 S-60 372 60 398 L350 400 C440 372 540 362 700 384 S1500 350 3400 385V405Z"/>
+    <rect x="-3000" y="400" width="6400" height="3000" fill="url(#water)"/>
+    <g id="shine" fill="#ffd9c6"></g>
+    <g id="ripples" fill="none" stroke="#ffe3d5" stroke-width="2"></g>
+    <g id="mirror" opacity=".28"><path class="round" fill="#0b2c35"/></g>
+    <g id="hearts" fill="#ffb0c8"></g>
+    <g id="bird" stroke="#7b5a48" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <g id="tail" fill="#a9dcf5"><path d="M-16 6 C-6 -22 8 -42 20 -36 C32 -30 22 -8 6 8Z"/><path d="M-10 12 C10 -8 34 -20 40 -9 C45 2 24 16 2 20Z"/></g>
+      <path id="tuft" fill="#a9dcf5" d="M184 292 C194 284 193 272 186 263 C200 262 209 270 212 280 C217 278 221 279 224 282 C219 285 217 289 217 294Z"/>
+      <g clip-path="url(#bodyclip)" stroke="none">
+        <path class="round" fill="#a9dcf5"/>
+        <ellipse id="front" cx="200" fill="#fffaf5"/>
+        <ellipse id="shade" cx="200" cy="440" ry="17" fill="#f3dcd6"/>
+      </g>
+      <path class="round" fill="none"/>
+      <g id="wl"><path fill="#8fcdee" d="M0 0 C-22 6 -34 32 -27 58 C-25 65 -17 65 -13 59 C-8 64 0 60 1 53 C8 52 10 42 8 34 C10 20 8 6 0 0Z"/><path d="M-20 38 q6 7 12 1 M-10 28 q6 7 12 1" fill="none"/></g>
+      <g id="wr"><path fill="#8fcdee" d="M0 0 C-22 6 -34 32 -27 58 C-25 65 -17 65 -13 59 C-8 64 0 60 1 53 C8 52 10 42 8 34 C10 20 8 6 0 0Z"/><path d="M-20 38 q6 7 12 1 M-10 28 q6 7 12 1" fill="none"/></g>
+      <g fill="#fbb37e" stroke-width="3.5"><g id="fl"><path d="M-6 8 C-14 6 -21 -2 -17 -8 C-14 -13 -8 -10 -6 -5 C-8 -13 -5 -18 0 -18 C5 -18 8 -13 6 -5 C8 -10 14 -13 17 -8 C21 -2 14 6 6 8 C3 10 -3 10 -6 8Z"/></g><g id="fr"><path d="M-6 8 C-14 6 -21 -2 -17 -8 C-14 -13 -8 -10 -6 -5 C-8 -13 -5 -18 0 -18 C5 -18 8 -13 6 -5 C8 -10 14 -13 17 -8 C21 -2 14 6 6 8 C3 10 -3 10 -6 8Z"/></g></g>
+      <g id="head" stroke="none">
+        <g fill="#ffb0c8"><ellipse cx="153" cy="357" rx="11" ry="9"/><ellipse cx="247" cy="357" rx="11" ry="9"/></g>
+        <g id="eyes"><g fill="#64463a"><ellipse cx="168" cy="339" rx="7.5" ry="9.5"/><ellipse cx="232" cy="339" rx="7.5" ry="9.5"/></g><g fill="#fff"><circle cx="170" cy="335" r="3"/><circle cx="234" cy="335" r="3"/></g></g>
+        <path id="lids" fill="none" stroke="#64463a" stroke-width="3.5" stroke-linecap="round" d="M160 339 q8 7 16 0 M224 339 q8 7 16 0"/>
+        <path fill="#fbb37e" stroke="#7b5a48" stroke-width="3" stroke-linejoin="round" d="M190 346 C194 340 206 340 210 346 C211 351 204 359 200 359 C196 359 189 351 190 346Z"/>
+      </g>
+    </g>
+    <text id="cue" x="200" y="140">Adem in</text><text id="num" x="200" y="190">4</text>
+  </svg>
+
+  <div id="bar">
+    <div id="note" role="status"></div>
+    <div id="left">Volg de vogel, of druk op Start voor een sessie met timer</div>
+    <div class="row">
+      <button id="go" class="main">Start</button>
+      <button id="end" class="quiet" hidden>Stop</button>
+      <button id="snd" class="quiet" aria-pressed="false">Geluid</button>
+      <button id="vib" class="quiet" aria-pressed="false">Trillen</button>
+    </div>
+    <div class="row">
+      <select id="rhythm" class="set" aria-label="Ritme"></select>
+      <select id="mins" class="set" aria-label="Duur van de sessie"><option value="1">1 minuut</option><option value="3">3 minuten</option><option value="5">5 minuten</option><option value="10">10 minuten</option><option value="0">Geen limiet</option></select>
+    </div>
+  </div>
+  <div id="live" class="sr" aria-live="polite"></div>
+</section>
+
+<section id="rhythms" class="band"><div class="in">
+  <h2>Kies het ritme dat vlot aanvoelt</h2>
+  <p>Elke balk is één ademhaling, in seconden. Is dit nieuw voor jou? Begin dan met Kalm.</p>
+  <div id="list"></div>
+  <div id="own" role="group" aria-label="Je eigen ritme"></div>
+  <div id="back" hidden><a href="#lake"></a></div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Maak het je gemakkelijk</h2>
+  <div class="tips">
+    <div><h3>Kom eerst tot rust</h3><p>Ga zitten of liggen, laat je schouders zakken en leg een hand op je buik.</p></div>
+    <div><h3>Adem laag en zacht</h3><p>Laat je buik omhoogkomen terwijl de vogel groter wordt. Adem in door je neus, en uit door je neus of door losjes gesloten lippen.</p></div>
+    <div><h3>Forceer niets</h3><p>Kleine, stille ademhalingen zijn prima. Duurt een tel te lang? Maak hem korter met je eigen ritme.</p></div>
+  </div>
+  <p class="care">Adem weer gewoon als je duizelig of kortademig wordt, en oefen niet achter het stuur of in het water. Ben je zwanger of heb je een hart- of longaandoening? Vraag dan raad aan je huisarts voor je je adem inhoudt. Deze pagina dient om te ontspannen en is geen medische behandeling.</p>
+</div></section>
+<footer><div class="in"><a href="#lake">Terug naar het meer</a></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),NAMES=['Adem in','Hou vast','Adem uit','Rust'];
+const P={
+ calm:{n:'Kalm',t:[4,0,6,0],d:'Langer uitademen, om te ontspannen.'},
+ even:{n:'Gelijk',t:[5,0,5,0],d:'Even lang in als uit, om rustig te worden.'},
+ box:{n:'Vierkant',t:[4,4,4,4],d:'Vier gelijke delen, voor je focus.'},
+ sleep:{n:'4-7-8',t:[4,7,8,0],d:'Lang vasthouden en traag loslaten, voor het slapengaan.'},
+ own:{n:'Eigen ritme',t:[4,1,5,1],d:'Stel elk deel in met de schuivers hieronder.'}};
+let key='calm',mins=3,state='idle',pt=0,phase=0,el=0,breaths=0,last=0,shown='';
+try{const s=JSON.parse(localStorage.getItem('bird')||'{}');if(P[s.key])key=s.key;if([0,1,3,5,10].includes(s.mins))mins=s.mins;if(Array.isArray(s.own)&&s.own.length===4&&s.own.every(Number.isFinite))P.own.t=s.own}catch{}
+const save=()=>{try{localStorage.setItem('bird',JSON.stringify({key,mins,own:P.own.t}))}catch{}};
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+
+// scenery
+$('stars').innerHTML=[[-60,20],[-170,90],[20,-40],[380,-20],[470,60],[600,-10],[-330,10],[-480,80],[760,70],[330,-70],[-250,-60],[540,-80],[900,0],[-650,-20]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?1.6:2.6}" opacity="${i%2?.6:.9}"/>`).join('');
+$('shine').innerHTML=[[200,412,190,.35],[120,428,60,.25],[300,440,70,.25],[190,462,130,.2],[230,484,80,.16],[170,506,60,.12]].map(([x,y,w,o])=>`<rect x="${x-w/2}" y="${y}" width="${w}" height="3" rx="1.5" opacity="${o}"/>`).join('');
+$('ripples').innerHTML='<ellipse cx="200" cy="434"/>'.repeat(3);
+const round=[...document.querySelectorAll('.round')];
+$('hearts').innerHTML=[[72,318,1],[330,300,1.25],[52,366,.6],[348,352,.7]].map(([x,y,k])=>`<path transform="translate(${x} ${y}) scale(${k})" d="M0 9 C-16 -2 -10 -13 0 -6 C10 -13 16 -2 0 9Z"/>`).join('');
+const rip=[...$('ripples').children];
+
+// controls
+$('rhythm').innerHTML=Object.entries(P).map(([k,p])=>`<option value="${k}">${p.n}</option>`).join('');
+$('list').innerHTML=Object.entries(P).map(([k,p])=>`<div class="pat"><div><h3>${p.n}</h3><p>${p.d}</p></div><div class="beats" id="beats-${k}"></div><button class="pick" id="pick-${k}" data-k="${k}">Kies dit</button></div>`).join('');
+$('own').innerHTML=NAMES.map((n,i)=>`<label>${n}: <span id="v${i}"></span> s<input type="range" id="own${i}" data-i="${i}" min="${i%2?0:2}" max="${i%2?8:10}" step="1"></label>`).join('');
+function paint(){
+ for(const k in P){
+  $('beats-'+k).innerHTML=P[k].t.map((s,i)=>s?`<i class="b${i}" style="flex:${s} 1 0" title="${NAMES[i]} ${s} seconden">${s/P[k].t.reduce((a,b)=>a+b)<.14?s:["In","Hou","Uit","Rust"][i]+" "+s}</i>`:'').join('');
+  $('pick-'+k).setAttribute('aria-pressed',k===key);$('pick-'+k).textContent=k===key?'Gekozen':'Kies dit'}
+ P.own.t.forEach((s,i)=>{$('v'+i).textContent=s;$('own'+i).value=s});
+ $('rhythm').value=key;$('mins').value=mins}
+function choose(k){key=k;vk='';pt=0;phase=0;if(state==='done')reset();save();paint()}
+$('rhythm').onchange=e=>choose(e.target.value);
+$('mins').onchange=e=>{mins=+e.target.value;if(state==='done')reset();save()};
+const offer=()=>{$('back').hidden=false;$('back').firstChild.textContent=P[key].n+' gekozen: terug naar de vogel'};
+$('list').onclick=e=>{const b=e.target.closest('.pick');if(b){choose(b.dataset.k);offer()}};
+$('back').onclick=()=>{pt=phase=0;$('go').focus({preventScroll:true})};
+$('own').oninput=e=>{P.own.t[+e.target.dataset.i]=+e.target.value;choose('own');offer()};
+
+// session
+function ui(){
+ $('go').textContent={idle:'Start',run:'Pauze',pause:'Verder',done:'Opnieuw'}[state];
+ $('end').hidden=state!=='run'&&state!=='pause';
+ $('lake').classList.toggle('on',state==='run')}
+function reset(){state='idle';pt=phase=el=breaths=0;$('live').textContent='';ui()}
+function finish(){state='done';$('live').textContent='Sessie afgelopen';ui()}
+function toggle(){
+ if(state==='run')state='pause';
+ else{if(state!=='pause')reset();state='run'}
+ ui()}
+$('go').onclick=toggle;
+$('end').onclick=()=>{breaths?finish():reset();$('go').focus()};
+addEventListener('keydown',e=>{if(e.code==='Space'&&(e.target===document.body)&&scrollY<innerHeight/2){e.preventDefault();toggle()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==='run')toggle();vk='';if(vib)navigator.vibrate(0);if(ac)vol.gain.setTargetAtTime(0,ac.currentTime,.1)}});
+
+// sound: each phase lasts exactly as long as its count. In = a rising breath, hold = a soft hum,
+// out = a falling breath, rest = silence. A small bell marks every change.
+let ac=null,vol,low,air,hum,tones,sound=false,sk='';
+const BELL=[523.25,659.25,392,329.63];
+function bell(hz){
+ const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+ o.frequency.value=hz;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.02);g.gain.exponentialRampToValueAtTime(.0005,t+1.3);
+ o.connect(g).connect(vol);o.start(t);o.stop(t+1.4)}
+function play(on,p){
+ const now=ac.currentTime,to=(a,v)=>a.setTargetAtTime(v,now,.05);
+ to(vol.gain,on?1:0);
+ if(!on){sk='';return}
+ const k=phase+'|'+key+'|'+breaths;
+ if(k!==sk){sk=k;bell(BELL[phase])}
+ // edge: soft start and end, so in and out are heard as separate breaths
+ const edge=Math.min(1,p/.1,(1-p)/.1),
+  a=[(.15+.85*p)*edge,0,(1-.85*p)*edge,0][phase],
+  h=[.5*p,.5,.5*(1-p),0][phase],
+  up=[p,1,1-p,0][phase];
+ to(air.gain,.5*a);to(hum.gain,.09*h);
+ to(low.frequency,phase===0?400+1300*p:250+750*(1-p));
+ tones.forEach((o,i)=>to(o.frequency,(i?220:146.83)*(1+.335*up)))}
+$('snd').onclick=()=>{
+ sound=!sound;$('snd').setAttribute('aria-pressed',sound);
+ try{
+  if(!ac){
+   ac=new AudioContext();const b=ac.createBuffer(1,ac.sampleRate*6,ac.sampleRate),d=b.getChannelData(0);
+   let v=0;for(let i=0;i<d.length;i++){v=(v+.02*(Math.random()*2-1))/1.02;d[i]=v*3.5}
+   const f=ac.sampleRate/2;for(let i=0;i<f;i++){const j=d.length-f+i,m=i/f;d[j]=d[j]*(1-m)+d[i]*m}
+   const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=.5;s.loopEnd=6;
+   low=ac.createBiquadFilter();low.type='lowpass';air=ac.createGain();air.gain.value=0;vol=ac.createGain();vol.gain.value=0;hum=ac.createGain();hum.gain.value=0;
+   tones=[0,1].map(()=>{const o=ac.createOscillator();o.connect(hum);o.start();return o});hum.connect(vol);
+   s.connect(low).connect(air).connect(vol).connect(ac.destination);s.start()}
+  ac.resume().catch(()=>{});
+  if(sound&&state==='idle'){pt=phase=0;sk='';vk=''}
+ }catch{sound=false;$('snd').setAttribute('aria-pressed',false)}};
+
+// vibration: short pulses that grow while you breathe in and fade while you breathe out; still during holds
+let vib=false,vk='',noteT;
+const tell=t=>{$('note').textContent=t;clearTimeout(noteT);noteT=setTimeout(()=>$('note').textContent='',7000)};
+const pulses=(ph,sec,from)=>{const out=[],n=Math.round(sec*4),i0=Math.ceil(from*4);
+ for(let i=i0;i<n;i++){const q=(i+.5)/n,on=Math.round(15+135*(ph?1-q:q));out.push(on,250-on)}
+ return out};
+function vibOff(msg){vib=false;$('vib').setAttribute('aria-pressed',false);if(msg)tell(msg)}
+function buzz(moving){
+ if(!vib)return;
+ const k=moving&&!document.hidden?phase+'|'+key+'|'+breaths+'|'+state+'|'+P[key].t:'off';
+ if(k===vk)return;vk=k;
+ const p=k!=='off'&&phase%2===0?pulses(phase,P[key].t[phase],pt):[];
+ navigator.vibrate(p.length?p:0)}
+$('vib').onclick=()=>{
+ if(vib){vibOff();navigator.vibrate(0);return}
+ if(!navigator.vibrate)return tell('Trillen lukt niet in deze browser. Gebruik Chrome op Android; op iPhone kan het niet.');
+ if(!matchMedia('(any-pointer:coarse)').matches)return tell('Trillen werkt op een Android-telefoon. Open deze pagina daar.');
+ if(!navigator.vibrate(30))return tell('Je browser blokkeert het trillen op deze pagina.');
+ vib=true;vk='';$('vib').setAttribute('aria-pressed',true);tell('Voel je niets? Kijk of trillen aanstaat in de instellingen van je telefoon.')};
+
+const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const set=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s};
+const scale=(id,s,y)=>$(id).setAttribute('transform',`translate(200 ${y}) scale(${s}) translate(-200 ${-y})`);
+function frame(now){
+ const dt=Math.min(.25,(now-last)/1000||0);last=now;
+ const t=P[key].t,moving=state==='idle'||state==='run';
+ if(moving){
+  pt+=dt;
+  if(state==='run'){el+=dt}
+  while(pt>=t[phase]){pt-=t[phase];phase=(phase+1)%4;if(!phase&&state==='run'){breaths++;if(mins&&el>=mins*60-.3){finish();pt=0;break}}}
+ }
+ const p=t[phase]?pt/t[phase]:0,e=.5-.5*Math.cos(Math.PI*p);
+ const b=state==='done'?0:[e,1,1-e,0][phase];
+ if(state==='done'){set('cue','Goed gedaan');set('num',breaths+(breaths===1?' ademhaling':' ademhalingen'));$('num').style.fontSize='24px'}
+ else{set('cue',state==='pause'?'Gepauzeerd':NAMES[phase]);set('num',String(Math.max(1,Math.ceil(t[phase]-pt))));$('num').style.fontSize=''}
+ set('left',state==='idle'?'Volg de vogel, of druk op Start voor een sessie met timer':state==='done'?'Blijf nog even zitten voor je verdergaat':mins?(el<mins*60?clock(Math.ceil(mins*60-el))+' te gaan':'Rond deze ademhaling af'):clock(el));
+ const say=state==='run'?NAMES[phase]:'';if(say&&say!==shown)$('live').textContent=say;shown=say;
+ // the glow always follows the breath; size changes only when motion is welcome
+ $('halo').setAttribute('opacity',.25+.75*b);
+ const m=calm.matches?.5:b;
+ scale('moon',.9+.2*m,165);
+ // the belly grows and shrinks; the face stays the same size and only rides along
+ const w=72+32*m,top=9-20*m,T=284+top;
+ const d=`M200 ${T} C${258+6*m} ${T} ${200+w} ${326+top} ${200+w} 384 C${200+w} 418 ${200+w*.6} 436 200 436 C${200-w*.6} 436 ${200-w} 418 ${200-w} 384 C${200-w} ${326+top} ${142-6*m} ${T} 200 ${T}Z`;
+ round.forEach(p=>p.setAttribute('d',d));
+ $('front').setAttribute('rx',w*.88);$('front').setAttribute('cy',384+top*.5);$('front').setAttribute('ry',70-top*.5);
+ $('shade').setAttribute('rx',w*.7);
+ $('mirror').setAttribute('transform','translate(0 434) scale(1 -.55) translate(0 -434)');
+ for(const i of['head','tuft'])$(i).setAttribute('transform',`translate(0 ${top})`);
+ $('tail').setAttribute('transform',`translate(${196+w} ${392+top*.3}) rotate(${-6+8*m})`);
+ $('wl').setAttribute('transform',`translate(${206-w} ${358+top*.5}) rotate(${14*m})`);
+ $('wr').setAttribute('transform',`translate(${194+w} ${358+top*.5}) scale(-1 1) rotate(${14*m})`);
+ $('fl').setAttribute('transform',`translate(${172-7*m} 432) rotate(${-8-10*m})`);
+ $('fr').setAttribute('transform',`translate(${228+7*m} 432) rotate(${8+10*m})`);
+ $('hearts').setAttribute('opacity',state==='done'?1:b);$('hearts').setAttribute('transform',`translate(0 ${10-14*m})`);
+ // eyes look at you, and close softly near the end of the out-breath
+ const open=state==='done'?0:calm.matches?1:Math.min(1,b*5);
+ $('eyes').setAttribute('transform',`translate(0 339) scale(1 ${Math.max(.05,open)}) translate(0 -339)`);
+ $('eyes').setAttribute('opacity',open<.15?0:1);$('lids').setAttribute('opacity',open<.15?1:0);
+ buzz(moving);
+ rip.forEach((r,i)=>{const x=105+i*34+m*(22+i*16);r.setAttribute('rx',x);r.setAttribute('ry',x*.1);r.setAttribute('opacity',(.5-i*.14)*(.4+.6*m))});
+ if(ac&&!document.hidden)play(sound&&moving,p);
+ requestAnimationFrame(frame)}
+
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({state,pt,phase,el,breaths}));
+function start(d){
+ if(d&&d.state&&d.state!=='idle'){({pt,phase,el,breaths}=d);state=d.state==='run'?'pause':d.state}
+ paint();ui();requestAnimationFrame(frame)}
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
