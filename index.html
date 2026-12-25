@@ -9,13 +9,13 @@
 <style>
 :root{color-scheme:dark;--deep:#0c333c;--cream:#ffeee3;--peach:#f5b9a2;--robin:#ee7f61;--ink:#0e3039}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--deep);color:var(--cream);font:17px/1.55 Nunito,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--deep);color:var(--cream);font:17px/1.55 Nunito,"Segoe UI",system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
 h1,h2,h3,p{margin:0}
 h1{font-size:22px;font-weight:700;line-height:1.2}
 h2{font-size:clamp(30px,4.5vw,44px);line-height:1.08;font-weight:700;text-wrap:balance}
 h3{font-size:20px;line-height:1.25}
-button,select{font:700 16px Nunito,"Segoe UI",system-ui,sans-serif;min-height:48px;border-radius:24px;border:0;cursor:pointer}
+button,select{font:700 16px Nunito,"Segoe UI",system-ui,sans-serif;min-height:48px;border-radius:24px;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 
 #lake{position:relative;height:100vh;height:100svh;min-height:580px;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;isolation:isolate}
@@ -159,10 +159,23 @@ const P={
  even:{n:'Gelijk',t:[5,0,5,0],d:'Even lang in als uit, om rustig te worden.'},
  box:{n:'Vierkant',t:[4,4,4,4],d:'Vier gelijke delen, voor je focus.'},
  sleep:{n:'4-7-8',t:[4,7,8,0],d:'Lang vasthouden en traag loslaten, voor het slapengaan.'},
- own:{n:'Eigen ritme',t:[4,1,5,1],d:'Stel elk deel in met de schuivers hieronder.'}};
+ own:{n:'Eigen ritme',t:[4,1,5,1],d:'Stel elk deel in met de schuivers hieronder. Je ritme wordt op dit toestel onthouden.'}};
 let key='calm',mins=3,state='idle',pt=0,phase=0,el=0,breaths=0,last=0,shown='';
-try{const s=JSON.parse(localStorage.getItem('bird')||'{}');if(P[s.key])key=s.key;if([0,1,3,5,10].includes(s.mins))mins=s.mins;if(Array.isArray(s.own)&&s.own.length===4&&s.own.every(Number.isFinite))P.own.t=s.own}catch{}
-const save=()=>{try{localStorage.setItem('bird',JSON.stringify({key,mins,own:P.own.t}))}catch{}};
+// remember rhythm, own rhythm and length on this device: browser storage, with a cookie as backup
+function load(raw){
+ const s=JSON.parse(raw);
+ if(Object.prototype.hasOwnProperty.call(P,s.key))key=s.key;
+ if([0,1,3,5,10].includes(s.mins))mins=s.mins;
+ if(Array.isArray(s.own)&&s.own.length===4&&s.own.every((v,i)=>Number.isInteger(v)&&v>=(i%2?0:2)&&v<=(i%2?8:10)))P.own.t=s.own}
+let raw=null;
+try{raw=localStorage.getItem('bird')}catch{}
+if(!raw)try{const m=document.cookie.match(/(?:^|; )bird=([^;]*)/);if(m)raw=decodeURIComponent(m[1])}catch{}
+if(raw)try{load(raw)}catch{}
+const save=()=>{
+ const v=JSON.stringify({key,mins,own:P.own.t});
+ try{localStorage.setItem('bird',v)}catch{}
+ try{document.cookie='bird='+encodeURIComponent(v)+';max-age=31536000;path='+location.pathname+';SameSite=Lax'+(location.protocol==='https:'?';Secure':'')}catch{}};
+if(raw)save();
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 
 // scenery
@@ -196,7 +209,9 @@ function ui(){
  $('go').textContent={idle:'Start',run:'Pauze',pause:'Verder',done:'Opnieuw'}[state];
  $('go').className='main'+(state==='run'||state==='pause'?' busy':'');
  $('end').hidden=state!=='run'&&state!=='pause';
- $('lake').classList.toggle('on',state==='run')}
+ $('lake').classList.toggle('on',state==='run');
+ if(state==='run')wake();
+ screenOn()}
 function reset(){state='idle';pt=phase=el=breaths=0;$('live').textContent='';ui()}
 function finish(){state='done';$('live').textContent='Sessie afgelopen';ui()}
 function toggle(){
@@ -204,6 +219,16 @@ function toggle(){
  else{if(state!=='pause')reset();state='run'}
  ui()}
 $('go').onclick=toggle;
+// keep the screen on during a session, where the browser can
+let lock=null,asking=false;
+async function screenOn(){
+ if(!navigator.wakeLock)return;
+ if(state!=='run'){if(lock){const l=lock;lock=null;l.release().catch(()=>{})}return}
+ if(lock||asking)return;
+ asking=true;
+ try{const l=await navigator.wakeLock.request('screen');lock=l;l.addEventListener('release',()=>{if(lock===l)lock=null})}catch{}
+ asking=false;
+ if(state!=='run'&&lock)screenOn()}
 $('end').onclick=()=>{breaths?finish():reset();$('go').focus()};
 addEventListener('keydown',e=>{if(e.code==='Space'&&(e.target===document.body)&&scrollY<innerHeight/2){e.preventDefault();toggle()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==='run')toggle();vk='';if(vib)navigator.vibrate(0);if(ac)vol.gain.setTargetAtTime(0,ac.currentTime,.1)}});
@@ -230,20 +255,25 @@ function play(on,p){
  to(air.gain,.5*a);to(hum.gain,.09*h);
  to(low.frequency,phase===0?400+1300*p:250+750*(1-p));
  tones.forEach((o,i)=>to(o.frequency,(i?220:146.83)*(1+.335*up)))}
+// phones suspend audio after a lock or a call, so every tap on Start or Geluid wakes it again
+function wake(){
+ if(!ac||!sound)return;
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{} // iPhone: also play with the silent switch on
+ try{const r=ac.resume();if(r&&r.catch)r.catch(()=>{})}catch{}}
 $('snd').onclick=()=>{
  sound=!sound;$('snd').setAttribute('aria-pressed',sound);
  try{
   if(!ac){
-   ac=new AudioContext();const b=ac.createBuffer(1,ac.sampleRate*6,ac.sampleRate),d=b.getChannelData(0);
+   ac=new (window.AudioContext||window.webkitAudioContext)();const b=ac.createBuffer(1,ac.sampleRate*6,ac.sampleRate),d=b.getChannelData(0);
    let v=0;for(let i=0;i<d.length;i++){v=(v+.02*(Math.random()*2-1))/1.02;d[i]=v*3.5}
    const f=ac.sampleRate/2;for(let i=0;i<f;i++){const j=d.length-f+i,m=i/f;d[j]=d[j]*(1-m)+d[i]*m}
    const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=.5;s.loopEnd=6;
    low=ac.createBiquadFilter();low.type='lowpass';air=ac.createGain();air.gain.value=0;vol=ac.createGain();vol.gain.value=0;hum=ac.createGain();hum.gain.value=0;
    tones=[0,1].map(()=>{const o=ac.createOscillator();o.connect(hum);o.start();return o});hum.connect(vol);
    s.connect(low).connect(air).connect(vol).connect(ac.destination);s.start()}
-  ac.resume().catch(()=>{});
+  wake();
   if(sound&&state==='idle'){pt=phase=0;sk='';vk=''}
- }catch{sound=false;$('snd').setAttribute('aria-pressed',false)}};
+ }catch{ac=null;sound=false;$('snd').setAttribute('aria-pressed',false);tell('Geluid lukt niet in deze browser.')}};
 
 // vibration: short pulses that grow while you breathe in and fade while you breathe out; still during holds
 let vib=false,vk='',noteT;
