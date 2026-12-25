@@ -25,6 +25,9 @@ button,select{font:700 16px Nunito,"Segoe UI",system-ui,sans-serif;min-height:48
 #scene text{text-anchor:middle;fill:var(--ink);font-family:Nunito,"Segoe UI",system-ui,sans-serif}
 #cue{font-size:27px;font-weight:700}#num{font-size:42px;font-weight:600}
 #bar{position:relative;z-index:1;padding:0 16px 26px;display:grid;justify-items:center;gap:14px}
+#left:empty{display:none}
+#go{min-height:64px;min-width:min(280px,70vw);border-radius:32px;font-size:22px;background:#ffb08f;box-shadow:0 0 0 6px #ffb08f40}
+#go.busy{min-height:52px;min-width:150px;font-size:17px;background:var(--cream);box-shadow:none}
 #left{font-variant-numeric:tabular-nums;min-height:1.55em;text-align:center}
 .row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .row select,.quiet{background:#0a2c35;color:var(--cream);padding:0 18px}
@@ -107,15 +110,17 @@ footer{padding:0 max(5vw,16px) 40px}footer a{color:inherit}
         <path fill="#fbb37e" stroke="#7b5a48" stroke-width="3" stroke-linejoin="round" d="M190 346 C194 340 206 340 210 346 C211 351 204 359 200 359 C196 359 189 351 190 346Z"/>
       </g>
     </g>
-    <text id="cue" x="200" y="140">Adem in</text><text id="num" x="200" y="190">4</text>
+    <text id="cue" x="200" y="140">Klaar?</text><text id="num" x="200" y="190" style="font-size:24px">Druk op Start</text>
   </svg>
 
   <div id="bar">
     <div id="note" role="status"></div>
-    <div id="left">Volg de vogel, of druk op Start voor een sessie met timer</div>
+    <div id="left"></div>
     <div class="row">
       <button id="go" class="main">Start</button>
       <button id="end" class="quiet" hidden>Stop</button>
+    </div>
+    <div class="row">
       <button id="snd" class="quiet" aria-pressed="false">Geluid</button>
       <button id="vib" class="quiet" aria-pressed="false">Trillen</button>
     </div>
@@ -189,6 +194,7 @@ $('own').oninput=e=>{P.own.t[+e.target.dataset.i]=+e.target.value;choose('own');
 // session
 function ui(){
  $('go').textContent={idle:'Start',run:'Pauze',pause:'Verder',done:'Opnieuw'}[state];
+ $('go').className='main'+(state==='run'||state==='pause'?' busy':'');
  $('end').hidden=state!=='run'&&state!=='pause';
  $('lake').classList.toggle('on',state==='run')}
 function reset(){state='idle';pt=phase=el=breaths=0;$('live').textContent='';ui()}
@@ -264,22 +270,23 @@ const set=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s};
 const scale=(id,s,y)=>$(id).setAttribute('transform',`translate(200 ${y}) scale(${s}) translate(-200 ${-y})`);
 function frame(now){
  const dt=Math.min(.25,(now-last)/1000||0);last=now;
- const t=P[key].t,moving=state==='idle'||state==='run';
+ const t=P[key].t,moving=state==='run';
  if(moving){
   pt+=dt;
   if(state==='run'){el+=dt}
   while(pt>=t[phase]){pt-=t[phase];phase=(phase+1)%4;if(!phase&&state==='run'){breaths++;if(mins&&el>=mins*60-.3){finish();pt=0;break}}}
  }
  const p=t[phase]?pt/t[phase]:0,e=.5-.5*Math.cos(Math.PI*p);
- const b=state==='done'?0:[e,1,1-e,0][phase];
+ const b=state==='done'||state==='idle'?0:[e,1,1-e,0][phase];
  if(state==='done'){set('cue','Goed gedaan');set('num',breaths+(breaths===1?' ademhaling':' ademhalingen'));$('num').style.fontSize='24px'}
+ else if(state==='idle'){set('cue','Klaar?');set('num','Druk op Start');$('num').style.fontSize='24px'}
  else{set('cue',state==='pause'?'Gepauzeerd':NAMES[phase]);set('num',String(Math.max(1,Math.ceil(t[phase]-pt))));$('num').style.fontSize=''}
- set('left',state==='idle'?'Volg de vogel, of druk op Start voor een sessie met timer':state==='done'?'Blijf nog even zitten voor je verdergaat':mins?(el<mins*60?clock(Math.ceil(mins*60-el))+' te gaan':'Rond deze ademhaling af'):clock(el));
+ set('left',state==='idle'?'':state==='done'?'Blijf nog even zitten voor je verdergaat':mins?(el<mins*60?clock(Math.ceil(mins*60-el))+' te gaan':'Rond deze ademhaling af'):clock(el));
  const say=state==='run'?NAMES[phase]:'';if(say&&say!==shown)$('live').textContent=say;shown=say;
- // the glow always follows the breath; size changes only when motion is welcome
+ // the glow always follows the breath
  $('halo').setAttribute('opacity',.25+.75*b);
- const m=calm.matches?.5:b;
- scale('moon',.9+.2*m,165);
+ const m=b,still=calm.matches?.5:b;
+ scale('moon',.9+.2*still,165);
  // the belly grows and shrinks; the face stays the same size and only rides along
  const w=72+32*m,top=9-20*m,T=284+top;
  const d=`M200 ${T} C${258+6*m} ${T} ${200+w} ${326+top} ${200+w} 384 C${200+w} 418 ${200+w*.6} 436 200 436 C${200-w*.6} 436 ${200-w} 418 ${200-w} 384 C${200-w} ${326+top} ${142-6*m} ${T} 200 ${T}Z`;
@@ -295,11 +302,11 @@ function frame(now){
  $('fr').setAttribute('transform',`translate(${228+7*m} 432) rotate(${8+10*m})`);
  $('hearts').setAttribute('opacity',state==='done'?1:b);$('hearts').setAttribute('transform',`translate(0 ${10-14*m})`);
  // eyes look at you, and close softly near the end of the out-breath
- const open=state==='done'?0:calm.matches?1:Math.min(1,b*5);
+ const open=state==='done'?0:state==='idle'?1:Math.min(1,b*5);
  $('eyes').setAttribute('transform',`translate(0 339) scale(1 ${Math.max(.05,open)}) translate(0 -339)`);
  $('eyes').setAttribute('opacity',open<.15?0:1);$('lids').setAttribute('opacity',open<.15?1:0);
  buzz(moving);
- rip.forEach((r,i)=>{const x=105+i*34+m*(22+i*16);r.setAttribute('rx',x);r.setAttribute('ry',x*.1);r.setAttribute('opacity',(.5-i*.14)*(.4+.6*m))});
+ rip.forEach((r,i)=>{const x=105+i*34+still*(22+i*16);r.setAttribute('rx',x);r.setAttribute('ry',x*.1);r.setAttribute('opacity',(.5-i*.14)*(.4+.6*still))});
  if(ac&&!document.hidden)play(sound&&moving,p);
  requestAnimationFrame(frame)}
 
